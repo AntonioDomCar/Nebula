@@ -12,8 +12,8 @@ public class MovingObstacle : MonoBehaviour
         transform.DOMove(transform.localPosition + movement, duration)
             .SetDelay(delay)
             .SetLoops(-1, LoopType.Yoyo)
-            .SetDelay(delay);
-        
+            .SetEase(Ease.InOutSine)
+            .SetLink(gameObject);
         
     }
 
