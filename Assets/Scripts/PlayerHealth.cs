@@ -6,23 +6,17 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField] private int lives = 3;
     [SerializeField] private float invulnerabilityTime = 1f;
 
+    private int maxLives;
     private bool isInvulnerable;
     private MeshRenderer[] renderers;
 
-
-    /// <summary>
-    /// Awake is called when the script instance is being loaded.
-    /// </summary>
     void Awake()
     {
         renderers = GetComponentsInChildren<MeshRenderer>();
+        maxLives = lives;
     }
 
-    /// <summary>
-    /// Returns true if the player is dead, false otherwise.
-    /// </summary>
-    /// <param name="amount"></param>
-    /// <returns></returns>
+    /// Devuelve true si el Player ha muerto
     public bool TakeDamage(int amount)
     {
         if (isInvulnerable) return false;
@@ -36,10 +30,16 @@ public class PlayerHealth : MonoBehaviour
         return false;
     }
 
-    /// <summary>
-    /// Coroutine that makes the player invulnerable for a certain amount of time, while also making the player blink to indicate invulnerability.
-    /// </summary>
-    /// <returns></returns>
+    /// Devuelve true si se ha curado (false si ya tenía la vida al máximo)
+    public bool Heal(int amount)
+    {
+        if (lives >= maxLives) return false;
+
+        lives = Mathf.Min(lives + amount, maxLives);
+        Debug.Log("Vidas: " + lives);
+        return true;
+    }
+
     private IEnumerator InvulnerabilityRoutine()
     {
         isInvulnerable = true;

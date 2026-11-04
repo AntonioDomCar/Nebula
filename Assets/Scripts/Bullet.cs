@@ -15,14 +15,14 @@ public class Bullet : MonoBehaviour
         transform.Translate(Vector3.up * speed * Time.deltaTime);
     }
 
-   void OnTriggerEnter(Collider other)
-{
-    if (other.CompareTag("Player")) return;
+    void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Player")) return;
+        if (other.isTrigger) return; // atraviesa los power-ups
 
-    Enemy enemy = other.GetComponentInParent<Enemy>();
-    if (enemy != null)
-        enemy.TakeDamage(1);
+        IDamageable target = other.GetComponentInParent<IDamageable>();
+        if (target != null) target.TakeDamage(1);
 
-    Destroy(gameObject);
-}
+        Destroy(gameObject);
+    }
 }
