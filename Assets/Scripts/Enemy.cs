@@ -3,6 +3,7 @@ using UnityEngine;
 public class Enemy : MonoBehaviour, IDamageable
 {
     [SerializeField] private int lives = 3;
+    [SerializeField] private int points = 10;
     [SerializeField] private GameObject explosionParticles; // prefab
 
     /// <summary>
@@ -18,6 +19,8 @@ public class Enemy : MonoBehaviour, IDamageable
     /// <summary>
     /// This method is called when the enemy explodes. It instantiates the explosion particle effect at the enemy's position and destroys the enemy game object.
     /// </summary>
+    
+
     private void Explode()
     {
         if (explosionParticles != null)
@@ -25,6 +28,7 @@ public class Enemy : MonoBehaviour, IDamageable
             GameObject fx = Instantiate(explosionParticles, transform.position, Quaternion.identity);
             Destroy(fx, 2f);
         }
+        if (GameManager.Instance != null) GameManager.Instance.AddScore(points);
         Destroy(gameObject);
     }
 }
