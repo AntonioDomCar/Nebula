@@ -42,9 +42,10 @@ public class GameManager : MonoBehaviour
 
         if (messageText != null) messageText.text = message + "\nPulsa R para reiniciar";
 
-        PlayerShooting shooting = FindFirstObjectByType<PlayerShooting>();
+        PlayerShooting shooting = FindAnyObjectByType<PlayerShooting>();
         if (shooting != null) shooting.enabled = false;
-        PlayerMovement movement = FindFirstObjectByType<PlayerMovement>();
+
+        PlayerMovement movement = FindAnyObjectByType<PlayerMovement>();
         if (movement != null) movement.enabled = false;
     }
 
