@@ -26,6 +26,7 @@ public class DialogueManager : MonoBehaviour
     private bool typing;
     private bool active;
     private Coroutine typingRoutine;
+    public bool IsActive => active;
 
     void Start()
     {
