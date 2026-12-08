@@ -17,14 +17,13 @@ public class EnemyBullet : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Enemy")) return;
         if (other.isTrigger) return;
+        if (other.GetComponentInParent<Enemy>() != null) return;   // ignora a los invasores
 
-        if (other.CompareTag("Player"))
-        {
-            CollisionManager cm = other.GetComponentInParent<CollisionManager>();
-            if (cm != null) cm.TakeHit();
-        }
+        Debug.Log("Bala enemiga chocó con: " + other.name, other); // chivato
+
+        CollisionManager cm = other.GetComponentInParent<CollisionManager>();
+        if (cm != null) cm.TakeHit();
 
         Destroy(gameObject);
     }

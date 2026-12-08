@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -5,6 +6,10 @@ public class PlayerHealth : MonoBehaviour
 {
     [SerializeField] private int lives = 3;
     [SerializeField] private float invulnerabilityTime = 1f;
+
+    public event Action<int, int> OnLivesChanged;   // (vidas actuales, vidas máximas)
+    public int Lives => lives;
+    public int MaxLives => maxLives;
 
     private int maxLives;
     private bool isInvulnerable;
@@ -21,8 +26,9 @@ public class PlayerHealth : MonoBehaviour
     {
         if (isInvulnerable) return false;
 
-        lives -= amount;
+        lives = Mathf.Max(lives - amount, 0);
         Debug.Log("Vidas: " + lives);
+        OnLivesChanged?.Invoke(lives, maxLives);
 
         if (lives <= 0) return true;
 
@@ -37,6 +43,7 @@ public class PlayerHealth : MonoBehaviour
 
         lives = Mathf.Min(lives + amount, maxLives);
         Debug.Log("Vidas: " + lives);
+        OnLivesChanged?.Invoke(lives, maxLives);
         return true;
     }
 

@@ -12,13 +12,16 @@ public class Bullet : MonoBehaviour
 
     void Update()
     {
-        transform.Translate(Vector3.up * speed * Time.deltaTime);
+        // Siempre hacia arriba en el mundo, sin depender de la rotación del FirePoint
+        transform.Translate(Vector3.up * speed * Time.deltaTime, Space.World);
     }
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player")) return;
-        if (other.isTrigger) return; // atraviesa los power-ups
+        if (other.isTrigger) return;
+        if (other.GetComponentInParent<PlayerHealth>() != null) return;   // ignora la propia nave
+
+        Debug.Log("Bala del jugador chocó con: " + other.name, other);    // chivato: bórralo luego
 
         IDamageable target = other.GetComponentInParent<IDamageable>();
         if (target != null) target.TakeDamage(1);

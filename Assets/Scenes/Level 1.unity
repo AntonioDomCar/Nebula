@@ -119,95 +119,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1001 &284843727
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1995544939}
-    m_Modifications:
-    - target: {fileID: 3546976035362224946, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
-      propertyPath: m_Name
-      value: Bullet
-      objectReference: {fileID: 0}
-    - target: {fileID: 3756148788562087164, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3756148788562087164, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3756148788562087164, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3756148788562087164, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3756148788562087164, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3756148788562087164, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3756148788562087164, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3756148788562087164, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3756148788562087164, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3756148788562087164, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5426221643215694450, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
-      propertyPath: speed
-      value: 4
-      objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 5426221643215694450, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 3546976035362224946, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 284843735}
-  m_SourcePrefab: {fileID: 100100000, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
---- !u!4 &284843728 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 3756148788562087164, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
-  m_PrefabInstance: {fileID: 284843727}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &284843729 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3546976035362224946, guid: 44e54e2c456ba8445bc1315fcedaf2e7, type: 3}
-  m_PrefabInstance: {fileID: 284843727}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &284843735
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 284843729}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4abc06e8229e224c8fb848de3569340, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyBullet
-  speed: 6
-  lifetime: 40
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -4106,7 +4017,7 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 4
-  m_Spacing: -350
+  m_Spacing: -850
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 1
   m_ChildControlWidth: 0
@@ -5384,7 +5295,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 713381029}
-  - {fileID: 284843728}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1995544940
@@ -5414,7 +5324,7 @@ MonoBehaviour:
   minX: -18
   maxX: 18
   loseY: -3.5
-  enemyBulletPrefab: {fileID: 284843729}
+  enemyBulletPrefab: {fileID: 3546976035362224946, guid: 6ae7414c96ff40a49834080a52ce918e, type: 3}
   shootInterval: 1.5
   stationary: 1
   aimedShotChance: 0.5

@@ -1,11 +1,13 @@
 using System.Collections;
 using DG.Tweening;
 using UnityEngine;
+using System.Collections.Generic;
 
 public class InvaderFormation : MonoBehaviour
 {
 
     public enum EntryPattern { FromTop, FromSides, Spiral }
+    private readonly Dictionary<int, Transform> frontline = new Dictionary<int, Transform>();
 
     [Header("Entry")]
     [SerializeField] private EntryPattern entryPattern = EntryPattern.FromSides;
@@ -75,7 +77,7 @@ public class InvaderFormation : MonoBehaviour
             CheckBounds();
         }
 
-        HandleShooting(alive);
+        HandleShooting();
     }
 
     private void CheckBounds()
@@ -104,31 +106,63 @@ public class InvaderFormation : MonoBehaviour
         }
     }
 
-    private void HandleShooting(int alive)
+    private void HandleShooting()
     {
         if (enemyBulletPrefab == null || Time.time < nextShot) return;
 
+        Transform shooter = PickShooter();
+        if (shooter == null) return;
+
         nextShot = Time.time + shootInterval;
-        Transform shooter = PickShooter(alive);
-        if (shooter != null)
-            Instantiate(enemyBulletPrefab, shooter.position + Vector3.down * 0.5f, Quaternion.identity);
+        Instantiate(enemyBulletPrefab, shooter.position + Vector3.down * 0.5f, Quaternion.identity);
     }
 
-    private Transform PickShooter(int alive)
+    // El invasor más bajo de cada columna = el que no tiene a nadie delante
+    private void UpdateFrontline()
     {
-        // A veces dispara el invasor que está más cerca de la X del jugador
+        frontline.Clear();
+
+        foreach (Transform inv in transform)
+        {
+            if (!inv.gameObject.activeInHierarchy) continue;
+
+            int column = Mathf.RoundToInt(inv.localPosition.x / spacingX);
+
+            if (!frontline.TryGetValue(column, out Transform current) ||
+                inv.localPosition.y < current.localPosition.y)
+            {
+                frontline[column] = inv;
+            }
+        }
+    }
+
+    private Transform PickShooter()
+    {
+        UpdateFrontline();
+        if (frontline.Count == 0) return null;
+
+        // A veces dispara el de la primera línea más cercano a la X del jugador
         if (player != null && Random.value < aimedShotChance)
         {
             Transform best = null;
             float bestDist = float.MaxValue;
-            foreach (Transform inv in transform)
+
+            foreach (Transform inv in frontline.Values)
             {
                 float d = Mathf.Abs(inv.position.x - player.position.x);
                 if (d < bestDist) { bestDist = d; best = inv; }
             }
             return best;
         }
-        return transform.GetChild(Random.Range(0, alive));
+
+        // Si no, uno cualquiera de la primera línea
+        int pick = Random.Range(0, frontline.Count);
+        int i = 0;
+        foreach (Transform inv in frontline.Values)
+        {
+            if (i++ == pick) return inv;
+        }
+        return null;
     }
     private void SpawnInvaders()
     {

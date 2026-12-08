@@ -1,48 +1,65 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PlayerShooting : MonoBehaviour
 {
+    [Header("Input")]
     [SerializeField] private InputAction shoot;
+
+    [Header("Shooting")]
     [SerializeField] private GameObject bulletPrefab;
-    [SerializeField] private Transform firePoint;   // hijo vacío colocado en la punta de la nave
+    [SerializeField] private Transform firePoint;
     [SerializeField] private float fireRate = 0.25f;
+
+    [Header("Ammo")]
+    [SerializeField] private int maxAmmo = 20;
+
+    public event Action<int, int> OnAmmoChanged;   // (munición actual, munición máxima)
+    public int CurrentAmmo => currentAmmo;
+    public int MaxAmmo => maxAmmo;
+
     private int currentAmmo;
     private float nextFireTime;
 
-    void OnEnable()  { shoot.Enable(); }
-    void OnDisable() { shoot.Disable(); }
-
-    [SerializeField] private int maxAmmo = 20;
-    
-
-    void Start()
+    void Awake()
     {
         currentAmmo = maxAmmo;
     }
 
+    void OnEnable()  { shoot.Enable(); }
+    void OnDisable() { shoot.Disable(); }
+
     void Update()
     {
         if (shoot.IsPressed() && Time.time >= nextFireTime && currentAmmo > 0)
-        {
-            nextFireTime = Time.time + fireRate;
-            currentAmmo--;
-            Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
-            Debug.Log("Munición: " + currentAmmo);
-        }
+            Shoot();
     }
 
-    /// <summary>
-    /// Adds ammo to the player's current ammo count, up to the maximum ammo limit. Returns true if ammo was added, false if the player is already at max ammo.
-    /// </summary>
-    /// <param name="amount"></param>
-    /// <returns></returns>
+    private void Shoot()
+    {
+        if (bulletPrefab == null)
+        {
+            Debug.LogError("Falta asignar el Bullet Prefab en PlayerShooting");
+            return;
+        }
+
+        nextFireTime = Time.time + fireRate;
+        currentAmmo--;
+        OnAmmoChanged?.Invoke(currentAmmo, maxAmmo);
+
+        Vector3 spawnPos = (firePoint != null ? firePoint.position : transform.position);
+        spawnPos.z = 0f;
+        Instantiate(bulletPrefab, spawnPos, Quaternion.identity);
+    }
+
+    /// Devuelve true si se ha recargado (false si ya estaba llena)
     public bool AddAmmo(int amount)
     {
         if (currentAmmo >= maxAmmo) return false;
 
         currentAmmo = Mathf.Min(currentAmmo + amount, maxAmmo);
-        Debug.Log("Munición: " + currentAmmo);
+        OnAmmoChanged?.Invoke(currentAmmo, maxAmmo);
         return true;
     }
 }
