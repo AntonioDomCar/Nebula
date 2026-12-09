@@ -7,11 +7,23 @@ public class PowerUp : MonoBehaviour
     [SerializeField] private PowerUpType type = PowerUpType.Ammo;
     [SerializeField] private int amount = 10;
     [SerializeField] private float rotationSpeed = 90f;
-    [SerializeField] private GameObject pickupParticles; // opcional
+    [SerializeField] private float fallSpeed = 2f;
+    [SerializeField] private float destroyBelowY = -7f;
+    [SerializeField] private GameObject pickupParticles;   // opcional
+
+    public PowerUpType Type => type;
 
     void Update()
     {
+        // Gira sobre sí mismo
         transform.Rotate(Vector3.up * rotationSpeed * Time.deltaTime, Space.World);
+
+        // Cae hacia abajo
+        transform.position += Vector3.down * fallSpeed * Time.deltaTime;
+
+        // Si se escapa por abajo, desaparece
+        if (transform.position.y < destroyBelowY)
+            Destroy(gameObject);
     }
 
     void OnTriggerEnter(Collider other)
@@ -29,11 +41,11 @@ public class PowerUp : MonoBehaviour
 
             case PowerUpType.Health:
                 PlayerHealth health = other.GetComponentInParent<PlayerHealth>();
-                if (health != null) collected = health.TakeDamage(-amount);
+                if (health != null) collected = health.Heal(amount);
                 break;
         }
 
-        // Si ya tenía todo al máximo, el power-up se queda en su sitio
+        // Si ya tenía todo al máximo, el power-up sigue cayendo
         if (!collected) return;
 
         if (pickupParticles != null)

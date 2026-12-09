@@ -1,92 +1,84 @@
-using System;
 using UnityEngine;
 
 public class CollisionManager : MonoBehaviour
 {
     [Header("Audio Settings")]
     [SerializeField] private AudioClip collisionAudioClip;
-    [SerializeField] private AudioClip successAudioClip;
 
     [Header("Particle System")]
     [SerializeField] private ParticleSystem collisionParticles;
-    [SerializeField] private ParticleSystem successParticles;
+
+    [Header("Muerte")]
+    [SerializeField] private bool hideShipOnDeath = true;
 
     private AudioSource audioSource;
+    private PlayerHealth playerHealth;
+    private bool isControllable = true;
 
-    bool isControllable = true;
-
-    void Start()
+    void Awake()
     {
         audioSource = GetComponent<AudioSource>();
+        playerHealth = GetComponent<PlayerHealth>();
+
+        if (playerHealth == null)
+            Debug.LogError("Falta el componente PlayerHealth en " + gameObject.name);
     }
 
-    /// <summary>
-    /// This method is called when the player collides with another object. It checks if the player is controllable and then determines the type of collision based on the tag of the collided object. Depending on the tag, it either logs a message, manages a successful landing, handles a collision with an explosion, or processes a hit from an enemy.
-    /// </summary>
-    /// <param name="collision"></param>
     void OnCollisionEnter(Collision collision)
     {
         if (!isControllable) return;
-        
+
         switch (collision.gameObject.tag)
         {
-            case "LaunchPad":
-                Debug.Log("Launch pad collision detected.");
-                break;
-            case "LandingPad":
-                ManageCollision(successAudioClip, successParticles);
-                break;
             case "Explosion":
-                ManageCollision(collisionAudioClip, collisionParticles);
-                break;
             case "Enemy":
-                HandleEnemyHit();
-                break;
-            default:
+                TakeHit();
                 break;
         }
     }
-    
-    /// <summary>
-    /// This method is called when the player stays in collision with an object. It checks if the player is controllable and if the collided object is tagged as "Enemy". If both conditions are met, it calls the HandleEnemyHit method to process the collision with the enemy.
-    /// </summary>
-    /// <param name="collision"></param>
+
     void OnCollisionStay(Collision collision)
     {
         if (!isControllable) return;
-        if (collision.gameObject.CompareTag("Enemy"))
-        HandleEnemyHit();
+        if (collision.gameObject.CompareTag("Enemy")) TakeHit();
     }
-    /// <summary>
-    /// This method handles the logic when the player collides with an enemy. It calls the TakeDamage method from the PlayerHealth component to reduce the player's health. If the player is dead after taking damage, it calls the ManageCollision method to handle the collision effects such as playing audio and particle effects.
-    /// </summary>
+
+    /// Lo llaman también las balas enemigas
     public void TakeHit()
     {
-        if (isControllable) HandleEnemyHit();
+        if (!isControllable || playerHealth == null) return;
+
+        bool dead = playerHealth.TakeDamage(1);
+        if (dead) Die();
     }
 
-    private void HandleEnemyHit()
-    {
-        bool dead = GetComponent<PlayerHealth>().TakeDamage(1);
-        if (dead)
-        {
-            ManageCollision(collisionAudioClip, collisionParticles);
-            if (GameManager.Instance != null) GameManager.Instance.GameOver();
-        }
-    }
-
-    private void ManageCollision(AudioClip audioClip, ParticleSystem particleSystem)
+    private void Die()
     {
         isControllable = false;
-        audioSource.Stop();
-        audioSource.PlayOneShot(audioClip);
-        particleSystem.Play();
-        GetComponent<PlayerMovement>().enabled = false;
+
+        // 1. Fin de partida primero, para que nada pueda impedirlo
+        if (GameManager.Instance != null) GameManager.Instance.GameOver();
+
+        // 2. Bloquea al jugador
+        PlayerMovement movement = GetComponent<PlayerMovement>();
+        if (movement != null) movement.enabled = false;
 
         PlayerShooting shooting = GetComponent<PlayerShooting>();
         if (shooting != null) shooting.enabled = false;
-    }
-    
 
-    
+        // 3. Efectos (todos opcionales)
+        if (audioSource != null)
+        {
+            audioSource.Stop();
+            if (collisionAudioClip != null) audioSource.PlayOneShot(collisionAudioClip);
+        }
+
+        if (collisionParticles != null) collisionParticles.Play();
+
+        if (hideShipOnDeath)
+        {
+            foreach (MeshRenderer r in GetComponentsInChildren<MeshRenderer>())
+                r.enabled = false;
+        }
+    }
 }
